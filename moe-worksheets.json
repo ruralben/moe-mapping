@@ -21,6 +21,17 @@
    "sample": false,
    "published": "2026-11-24T05:27:09.168Z",
    "updated": "2026-11-24T05:27:09.168Z"
+  },
+  {
+   "slug": "state-of-minnesota",
+   "region": "State of Minnesota",
+   "url": "https://ruralben.github.io/moe-mapping/state-of-minnesota/",
+   "wid": "1o3sb4kj",
+   "georeferenced": true,
+   "submit": true,
+   "sample": false,
+   "published": "2026-12-02T04:55:56.681Z",
+   "updated": "2026-12-02T04:55:56.681Z"
   }
  ]
 }
