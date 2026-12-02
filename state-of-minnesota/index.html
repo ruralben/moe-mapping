@@ -299,6 +299,7 @@
     if((m==='shop'||m==='play')&&view.z>1){     // the loops need the whole map
       zoomTo(1);text+=' (The map zoomed back out so your loop can be as big as it needs to be.)';
     }
+    if(PLACING[m]&&view.z>1)text+=' Zoomed in: drag to move the map, then click to place.';
     setCursor();
     hint.textContent=text;
     steps.forEach(s=>s.classList.remove('active'));
@@ -317,25 +318,41 @@
     steps.forEach(s=>s.classList.remove('active'));showSummary();
   }
 
+  const PLACING={home:1,work:1,pin:1};
+  let press=null;          // zoomed in and placing: wait to see whether this is a click (place) or a drag (move)
   canvas.addEventListener('pointerdown',e=>{
     if(panReady()){pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};canvas.setPointerCapture(e.pointerId);setCursor();return;}
     if(!mode)return;const p=pos(e);
+    if(PLACING[mode]&&view.z>1){press={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,p:p,moved:false};canvas.setPointerCapture(e.pointerId);return;}
+    placeOrStart(p,e);
+  });
+  function placeOrStart(p,e){
     if(mode==='pin'){state.pins[pinIdx]=p;state.history.push('pin:'+pinIdx);pinBtns[pinIdx].textContent='Move pin';pinBtns[pinIdx].classList.add('pinned');
       draw();setMode(null,'Pin dropped. Drop pins for your other assets, or move on to placing your star.');if(assets().length>=3)markDone(1);return;}
     if(mode==='home'){state.home=p;state.history.push('home');markDone(2);draw();next();return;}
     if(mode==='work'){state.work.push(p);state.history.push('work');markDone(3,state.work.length>1?'✓ ✓':'✓');draw();
       hint.textContent='X placed. Click again for a spouse/partner, or move on to the shop & eat boundary.';return;}
     drawing=true;current=[p];canvas.setPointerCapture(e.pointerId);
-  });
+  }
   canvas.addEventListener('pointermove',e=>{
     if(pan){view.x=pan.vx+e.clientX-pan.x;view.y=pan.vy+e.clientY-pan.y;applyView();return;}
+    if(press){
+      const dx=e.clientX-press.x,dy=e.clientY-press.y;
+      if(!press.moved&&Math.hypot(dx,dy)>5){press.moved=true;canvas.classList.add('panning');}
+      if(press.moved){view.x=press.vx+dx;view.y=press.vy+dy;applyView();canvas.classList.add('panning');}
+      return;
+    }
     if(!drawing)return;current.push(pos(e));draw();});
   function endDraw(){
     if(!drawing)return;drawing=false;
     if(current.length>8){state[mode].push(current);state.history.push(mode);markDone(mode==='shop'?4:5);}
     current=[];draw();next();
   }
-  function onUp(){if(pan){pan=null;setCursor();return;}endDraw();}
+  function onUp(){
+    if(pan){pan=null;setCursor();return;}
+    if(press){const pr=press;press=null;setCursor();if(!pr.moved)placeOrStart(pr.p);return;}
+    endDraw();
+  }
   canvas.addEventListener('pointerup',onUp);canvas.addEventListener('pointercancel',onUp);
 
   // Zoom into the picture (laptops first): + and -, Fit, Ctrl + mouse wheel (or a
@@ -363,7 +380,7 @@
   }
   function panReady(){return moveOn||(!mode&&view.z>1);}   // with no step active, dragging a zoomed map moves it
   function setCursor(){
-    canvas.classList.toggle('pan',panReady()&&!pan);canvas.classList.toggle('panning',!!pan);
+    canvas.classList.toggle('pan',panReady()&&!pan);canvas.classList.toggle('panning',!!pan||!!(press&&press.moved));
   }
   function setMove(on){
     moveOn=on;const b=document.getElementById('zmove');b.setAttribute('aria-pressed',on);
