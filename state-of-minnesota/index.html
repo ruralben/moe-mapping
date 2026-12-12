@@ -110,6 +110,16 @@
     body.portrait .toolbar .spacer{display:none}
     body.portrait .legend{flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:4px}
   }
+  /* "Watch an example": the narrated how-to video opens large over the page. */
+  .howto{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-color:var(--shop);color:var(--shop)}
+  .howto .play{font-size:12px}
+  .howto-ov{position:fixed;inset:0;z-index:50;background:rgba(10,16,28,.84);display:flex;align-items:center;justify-content:center;padding:56px 2vw 2vh}
+  .howto-ov[hidden]{display:none}
+  .howto-box{position:relative;width:min(96vw,calc((100vh - 80px)*1280/1050))}
+  .howto-box video{display:block;width:100%;height:auto;max-height:calc(100vh - 80px);background:#000;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .howto-x{position:absolute;top:-46px;right:0;width:38px;height:38px;padding:0;border-radius:50%;font-size:24px;line-height:1;background:#fff}
+  .howto-msg{color:#fff;text-align:center;margin:10px 0 0;font-size:15px}
+  @media print{.howto,.howto-ov{display:none!important}}
   @media (max-width:900px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:2px solid var(--ink)}}
   @media print{aside,.toolbar,.hint,header .sub{display:none}.mapwrap{box-shadow:none}body{background:#fff}}
 </style>
@@ -125,6 +135,7 @@
 
 <div class="layout">
 <aside>
+  <button type="button" class="howto" id="howto" hidden><span class="play" aria-hidden="true">&#9654;</span> Not sure what to do? Watch an example</button>
   <div class="step" data-step="0">
     <h2><span class="tag">Age</span> What decade are you in?</h2>
     <div class="field age-row"><input id="age" type="text" inputmode="numeric" maxlength="3" placeholder="60"><span>&rsquo;s</span></div>
@@ -210,6 +221,13 @@
 </main>
 </div>
 
+<div class="howto-ov" id="howtoOv" hidden role="dialog" aria-modal="true" aria-label="Example: how to fill in your map">
+  <div class="howto-box">
+    <button type="button" class="howto-x" id="howtoX" aria-label="Close the example" title="Close (Esc)">&times;</button>
+    <video id="howtoVid" controls playsinline preload="none"></video>
+    <p class="howto-msg" id="howtoMsg" hidden>The example video could not be loaded. Check your connection and try again.</p>
+  </div>
+</div>
 <script type="application/json" id="moe-meta">{"v":1,"wid":"1o3sb4kj","slug":"state-of-minnesota","region":"State of Minnesota","submit":"https://script.google.com/macros/s/AKfycbzY9y7rhi1VBiilmlcSlrQU_l9JINA-ZXq2P1EJOVL6rKxvUFOmJEU1n-hJnquSb7mC/exec","built":"2026-12-02T04:55:53.900Z","attr":"© Esri, HERE, Garmin, OpenStreetMap contributors"}</script>
 <script>
 (function(){
@@ -645,8 +663,25 @@
       '<img src="'+d+'" onload="window.print()">');w.document.close();
   });
 
-  // Keyboard: Escape leaves drawing mode
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawing=false;current=[];pan=null;if(moveOn)setMove(false);draw();setMode(null,'Pick a step on the left to continue.');}});
+  // "Watch an example": one narrated video kept on the site beside the worksheets (how-to/).
+  // Shown only on the published page; a preview or a copy opened from disk has no site to load it from.
+  const howBtn=document.getElementById('howto'),howOv=document.getElementById('howtoOv'),
+        howVid=document.getElementById('howtoVid'),howMsg=document.getElementById('howtoMsg');
+  const HOWTO='../how-to/moe-example-entry.mp4';
+  if(/^https?:$/.test(location.protocol))howBtn.hidden=false;
+  function howOpen(){
+    if(!howVid.getAttribute('src'))howVid.src=HOWTO;
+    howMsg.hidden=true;howOv.hidden=false;document.body.style.overflow='hidden';
+    const p=howVid.play();if(p)p.catch(()=>{});
+    document.getElementById('howtoX').focus();
+  }
+  function howClose(){howVid.pause();howOv.hidden=true;document.body.style.overflow='';howBtn.focus();}
+  howBtn.onclick=howOpen;
+  document.getElementById('howtoX').onclick=howClose;
+  howOv.addEventListener('click',e=>{if(e.target===howOv)howClose();});
+  howVid.addEventListener('error',()=>{howMsg.hidden=false;});
+  // Keyboard: Escape closes the example, or else leaves drawing mode
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!howOv.hidden){howClose();return;}if(e.key==='Escape'){drawing=false;current=[];pan=null;if(moveOn)setMove(false);draw();setMode(null,'Pick a step on the left to continue.');}});
   // Every text box gets an X that clears it (Ben's standing rule).
   function addClear(inp){
     if(inp.parentNode.classList.contains('clearwrap'))return;
