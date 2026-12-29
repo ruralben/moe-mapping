@@ -45,6 +45,17 @@
    "updated": "2026-12-29T17:47:09.109Z"
   },
   {
+   "slug": "nicollet-county",
+   "region": "Nicollet County",
+   "url": "https://ruralben.github.io/moe-mapping/nicollet-county/",
+   "wid": "tkidjpbq",
+   "georeferenced": true,
+   "submit": true,
+   "sample": false,
+   "published": "2026-12-29T17:49:08.373Z",
+   "updated": "2026-12-29T17:49:08.373Z"
+  },
+  {
    "slug": "state-of-minnesota",
    "region": "State of Minnesota",
    "url": "https://ruralben.github.io/moe-mapping/state-of-minnesota/",
