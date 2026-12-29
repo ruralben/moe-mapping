@@ -376,6 +376,12 @@
       const above=wrap.getBoundingClientRect().top+window.scrollY;
       mw=Math.min(mw,Math.max(300,Math.round((innerHeight-above-8)*nat/natH)));
     }
+    // Computers (Ben, 2026-12-29): steps on the left, the map takes the room on the right, as big as the
+    // screen allows whatever its shape, with the legend and Undo / Start over in one row under it.
+    if(!tall&&!document.body.classList.contains('compact')){
+      const above=wrap.getBoundingClientRect().top+window.scrollY,room=innerHeight-above-62;
+      mw=Math.min(nat,Math.max(480,Math.round(room*nat/natH)));
+    }
     wrap.style.maxWidth=mw+'px';
   }
   window.addEventListener('resize',()=>{fitWidth();applyView();});
