@@ -166,7 +166,30 @@
   .tt-skip{background:none;border:none;color:var(--muted);text-decoration:underline;padding:4px 0;font-weight:400;font-size:14px}
   .tt-skip:hover{background:none;color:var(--ink)}
   @media print{.guide,.tour-dim,.tour-tip,.tour-intro{display:none!important}}
-  @media (max-width:900px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:2px solid var(--ink)}}
+  @media (max-width:900px) and (orientation:portrait){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:2px solid var(--ink)}}
+  /* Phones and short screens: one step at a time, a row of step numbers, the map right under it. */
+  @media (max-width:900px) and (orientation:landscape){.layout{grid-template-columns:270px 1fr}main{padding:10px 12px}}
+  .t{display:none} body.touch .t{display:inline} body.touch p.t{display:block} body.touch .m{display:none}
+  .stepper{display:none}
+  body.compact .stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .stepper button{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:50%;border:2px solid #9CA3AF;color:#6B7280;
+    font:700 15px "Source Sans 3",sans-serif;display:inline-flex;align-items:center;justify-content:center}
+  .stepper button.done{background:var(--ok);border-color:var(--ok);color:#fff;cursor:pointer}
+  .stepper button.open{background:var(--ink);border-color:var(--ink);color:#fff}
+  .stepper .lbl{font-size:15px;font-weight:600;color:#374151;margin-left:6px}
+  body.compact .step:not(.open){display:none}
+  body.compact .hint{display:none}
+  body.compact header{padding:8px 14px 6px}
+  body.compact header h1{font-size:26px}
+  body.compact header .region{font-size:14px}
+  body.compact header .sub{display:none}
+  body.compact aside{padding:10px 12px;gap:8px}
+  body.compact main{padding-top:10px}
+  body.compact .guide{padding:6px 10px;font-size:14px}
+  .turn{display:none;align-items:center;gap:10px;font-size:16px;font-weight:600;color:var(--ink);background:#FFF8D6;border:1.5px solid #E8B93D;border-radius:6px;padding:8px 12px}
+  .turn.show{display:flex}
+  .turn-ic{font-size:24px;line-height:1}
+  @media print{.turn,.stepper{display:none!important}}
   @media print{aside,.toolbar,.hint,header .sub{display:none}.mapwrap{box-shadow:none}body{background:#fff}}
 </style>
 </head>
@@ -182,6 +205,7 @@
 <div class="layout">
 <aside>
   <button type="button" class="guide" id="tourAgain" hidden>Show me how this works</button>
+  <div class="stepper" id="stepper" aria-label="Steps"></div>
   <div class="step" data-step="0">
     <button type="button" class="step-head" aria-expanded="false"><span class="num">1</span><span class="ttl">Your age</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
     <div class="step-body">
@@ -202,7 +226,7 @@
         <div class="asset-row"><input class="asset" data-i="3" placeholder="4." autocomplete="off"><button type="button" class="pinbtn" data-i="3" disabled>Drop pin</button></div>
         <div class="asset-row"><input class="asset" data-i="4" placeholder="5." autocomplete="off"><button type="button" class="pinbtn" data-i="4" disabled>Drop pin</button></div>
       </div>
-      <p class="small">Know roughly where one is? Click <strong>Drop pin</strong>, then the map. Pins are optional.</p>
+      <p class="small">Know roughly where one is? <span class="m">Click</span><span class="t">Tap</span> <strong>Drop pin</strong>, then the map. Pins are optional.</p>
       <div class="btnrow"><button type="button" class="primary nextbtn" data-next="1">Next</button></div>
     </div>
   </div>
@@ -210,8 +234,8 @@
   <div class="step" data-step="2">
     <button type="button" class="step-head" aria-expanded="false"><span class="num">3</span><span class="ttl"><span class="glyph">&#9733;</span> Where you live</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
     <div class="step-body">
-      <p><strong>Click the map</strong> where you live.</p>
-      <p class="small">To zoom, turn the mouse wheel over the map, or press +. <strong>Fit</strong> shows the whole map again.</p>
+      <p><strong><span class="m">Click</span><span class="t">Tap</span> the map</strong> where you live.</p>
+      <p class="small"><span class="m">To zoom, turn the mouse wheel over the map, or press +.</span><span class="t">To zoom, spread two fingers on the map, or press +.</span> <strong>Fit</strong> shows the whole map again.</p>
       <button id="startHome" hidden>Place star</button>
     </div>
   </div>
@@ -219,7 +243,7 @@
   <div class="step" data-step="3">
     <button type="button" class="step-head" aria-expanded="false"><span class="num">4</span><span class="ttl"><span class="glyph">X</span> Where you work</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
     <div class="step-body">
-      <p><strong>Click the map</strong> where you work. If a spouse or partner works, click again for theirs.</p>
+      <p><strong><span class="m">Click</span><span class="t">Tap</span> the map</strong> where you work. If a spouse or partner works, <span class="m">click</span><span class="t">tap</span> again for theirs.</p>
       <div class="btnrow"><button type="button" class="primary nextbtn" data-next="3" hidden>Next</button><button id="skipWork" type="button">Skip: no job outside the home</button></div>
       <button id="startWork" hidden>Place X</button>
     </div>
@@ -228,7 +252,7 @@
   <div class="step" data-step="4">
     <button type="button" class="step-head" aria-expanded="false"><span class="num">5</span><span class="ttl"><span class="sw shop"></span> Where you shop &amp; eat out</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
     <div class="step-body">
-      <p>Think over the <strong>last year</strong>. Hold the mouse button down and circle everywhere you&rsquo;ve shopped or eaten out. Let go to close the loop.</p>
+      <p>Think over the <strong>last year</strong>. <span class="m">Hold the mouse button down</span><span class="t">Keep your finger on the map</span> and circle everywhere you&rsquo;ve shopped or eaten out. Let go to close the loop.</p>
       <button id="startShop" hidden>Draw boundary</button>
     </div>
   </div>
@@ -251,6 +275,7 @@
 </aside>
 
 <main>
+  <div class="turn" id="turn" role="status"><span class="turn-ic" aria-hidden="true">&#8635;</span> Turn your phone sideways for a bigger map.</div>
   <div class="hint" id="hint">Start on the left: fill in your age and a few favorite assets, then place your star.</div>
   <div class="mapwrap" id="mapwrap">
     <div class="stage" id="stage">
@@ -276,8 +301,8 @@
     <div class="spacer"></div>
     <button id="undo" class="ghost">Undo last mark</button>
     <button id="clear" class="ghost">Start over</button>
-    <button id="download" class="primary">Download as image</button>
-    <button id="print">Print</button>
+    <button id="download" class="primary" hidden>Download as image</button>
+    <button id="print" hidden>Print</button>
     <button id="submit" class="primary" hidden>Save my map</button>
   </div>
   <p class="submitmsg" id="submitmsg" role="status"></p>
@@ -307,6 +332,7 @@
       <li><span class="ic"><span class="sw play"></span></span> where you play</li>
     </ul>
     <p class="tt-note">This person&rsquo;s life reaches about two hours out. Yours may too. Your map starts blank.</p>
+    <p class="tt-note t phone-tip">Easiest on a computer. On a phone, turn it sideways for a bigger map.</p>
     <div class="tt-row"><button type="button" class="primary big" id="tiStart">Start my map</button></div>
   </div>
 </div>
@@ -345,6 +371,10 @@
       const above=wrap.getBoundingClientRect().top+window.scrollY;   // header and hint
       mw=Math.min(mw,Math.max(480,Math.round((window.innerHeight-above-16)*nat/natH)));
       document.querySelector('main').style.setProperty('--pcol',mw+'px');
+    }
+    if(!tall&&document.body.classList.contains('compact')&&innerHeight<innerWidth){   // phone turned sideways: fit the height
+      const above=wrap.getBoundingClientRect().top+window.scrollY;
+      mw=Math.min(mw,Math.max(300,Math.round((innerHeight-above-8)*nat/natH)));
     }
     wrap.style.maxWidth=mw+'px';
   }
@@ -665,7 +695,7 @@
   // call a worksheet makes; everything else works with no connection.
   const submitBtn=document.getElementById('submit'),submitMsg=document.getElementById('submitmsg');
   const SID=Math.random().toString(36).slice(2,10)+Date.now().toString(36);  // re-submits replace earlier ones
-  if(META.submit)submitBtn.hidden=false;
+  // Save, the picture and Print all live in the last step now; these toolbar buttons stay hidden.
   function simplify(pts,tol){                    // Ramer–Douglas–Peucker; keeps a response small
     if(pts.length<4)return pts.slice();
     const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;
@@ -803,8 +833,28 @@
     set(4,state.shop.length?'drawn':'');set(5,state.play.length?'drawn':'');
     steps[3].querySelector('.nextbtn').hidden=!n;
   }
+  // Phones and short screens (Ben, 2026-12-29): only the open step shows, with a row of step numbers
+  // (finished ones can be tapped to change); the map sits right under it. Touch gets "tap" wording.
+  const CM=matchMedia('(max-width:900px),(max-height:560px)'),PORTRAIT=matchMedia('(max-width:900px) and (orientation:portrait)'),
+        TOUCH=matchMedia('(pointer:coarse)'),stepper=document.getElementById('stepper'),turn=document.getElementById('turn');
+  for(let k=0;k<6;k++){const b=document.createElement('button');b.type='button';b.textContent=k+1;b.setAttribute('aria-label','Step '+(k+1));
+    b.onclick=()=>steps[k].querySelector('.step-head').click();stepper.appendChild(b);}
+  const stLbl=document.createElement('span');stLbl.className='lbl';stepper.appendChild(stLbl);
+  function layoutMode(){
+    document.body.classList.toggle('compact',CM.matches);document.body.classList.toggle('touch',TOUCH.matches);
+    turn.classList.toggle('show',PORTRAIT.matches&&img.naturalWidth>img.naturalHeight);
+    fitWidth();applyView();
+  }
+  [CM,PORTRAIT,TOUCH].forEach(q=>q.addEventListener('change',layoutMode));
+  img.complete?layoutMode():img.addEventListener('load',layoutMode);
   function openStep(i){
     cur=i;
+    [...stepper.querySelectorAll('button')].forEach((b,k)=>{b.classList.toggle('open',k===i);b.classList.toggle('done',k!==i&&steps[k].classList.contains('done'));});
+    stLbl.textContent=i<6?'Step '+(i+1)+' of 6':'Last step';
+    if(document.body.classList.contains('compact')&&i>=2&&i<6){         // phone: put away the keyboard and show the map
+      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+      if(scrollY>0)scrollTo(0,0);
+    }
     steps.forEach((s,k)=>{s.classList.toggle('open',k===i);s.querySelector('.step-head').setAttribute('aria-expanded',k===i);});
     sumBox.classList.toggle('open',i===6);
     if(i<6)sumBox.style.display='none';
