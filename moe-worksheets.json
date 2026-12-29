@@ -1,6 +1,17 @@
 {
  "worksheets": [
   {
+   "slug": "bridging-meeker-and-mcleod-counties",
+   "region": "Bridging Meeker and McLeod Counties",
+   "url": "https://ruralben.github.io/moe-mapping/bridging-meeker-and-mcleod-counties/",
+   "wid": "8yrz9khd",
+   "georeferenced": true,
+   "submit": true,
+   "sample": false,
+   "published": "2026-12-29T16:25:18.062Z",
+   "updated": "2026-12-29T16:25:18.062Z"
+  },
+  {
    "slug": "clinton-oklahoma",
    "region": "Clinton, Oklahoma",
    "url": "https://ruralben.github.io/moe-mapping/clinton-oklahoma/",
