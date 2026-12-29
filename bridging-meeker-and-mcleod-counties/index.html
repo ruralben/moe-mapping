@@ -22,15 +22,41 @@
   header h1{font-family:Caveat,cursive;font-weight:700;font-size:38px;margin:0;letter-spacing:.3px}
   header .sub{color:var(--muted);font-size:15px}
   .layout{display:grid;grid-template-columns:340px 1fr;gap:0;min-height:calc(100vh - 66px)}
-  aside{border-right:2px solid var(--ink);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+  aside{border-right:2px solid var(--ink);padding:16px 18px;display:flex;flex-direction:column;gap:7px}
   main{padding:18px 24px;display:flex;flex-direction:column;gap:12px;min-width:0}
-  .step{border:1.5px solid var(--rule);border-radius:6px;padding:12px 14px;opacity:.6;transition:.15s}
-  .step.active{opacity:1;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
-  .step.done{opacity:1;border-color:var(--ok)}
-  .step h2{margin:0 0 4px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
-  .step h2 .tag{font-family:Caveat,cursive;font-size:22px;line-height:1}
-  .step p{margin:0;font-size:14px;color:var(--muted);line-height:1.35}
-  .step .done-mark{margin-left:auto;color:var(--ok);font-weight:700;font-size:14px}
+  /* Steps fold up: only the step being worked on is open; finished ones show their answer on one line. */
+  .step{border:1.5px solid var(--rule);border-radius:8px;background:#fff}
+  .step-head{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;align-items:center;width:100%;padding:8px 12px;font-size:17px;font-weight:700;color:#6B7280;border-radius:8px}
+  .step.done .step-head,.step.open .step-head{color:var(--ink)}
+  .step.done:not(.open) .step-head{cursor:pointer}
+  .step.done:not(.open) .step-head:hover{background:#F6F4EC}
+  .step-head:focus-visible{outline:3px solid var(--shop);outline-offset:-3px}
+  .step-head .num{grid-row:1/span 2;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+  .step.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+  .step.open .num{background:var(--ink);border-color:var(--ink);color:#fff}
+  .step-head .ttl{grid-column:2;display:inline-flex;align-items:center;gap:7px;min-width:0}
+  .step-head .ans{grid-column:2;font-weight:600;font-size:15px;color:var(--ok);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .step-head .ans:empty{display:none}
+  .step-head .chg{grid-column:3;grid-row:1/span 2;display:none;font-size:14px;font-weight:600;color:var(--shop);text-decoration:underline}
+  .step.done:not(.open) .chg{display:inline}
+  .step.open .ans{display:none}
+  .step .done-mark{display:none}
+  .step-body{display:none;padding:0 14px 14px}
+  .step.open{border:2px solid #E8B93D;box-shadow:0 0 0 3px #FFE58A}
+  .step.open .step-body{display:block}
+  .step-body p{margin:0 0 10px;font-size:16px;line-height:1.4;color:#374151}
+  .step-body p.small{font-size:14.5px;color:#4B5563;margin-top:8px}
+  .step-body .btnrow{margin-top:10px}
+  .step-body .btnrow button{min-height:44px;font-size:16px}
+  .nextbtn{min-width:110px}
+  .mapwrap.lit{box-shadow:0 0 0 4px #FFCC33,4px 4px 0 var(--ink)}
+  .summary.open{border:2px solid #E8B93D;box-shadow:0 0 0 3px #FFE58A}
+  .sum-next .small{font-size:14.5px;color:#4B5563}
+  .sum-after{margin:8px 0 0;font-size:14.5px;line-height:1.4;color:#4B5563}
+  .linkbtn{all:unset;cursor:pointer;color:var(--shop);font-weight:600;text-decoration:underline}
+  .linkbtn:focus-visible{outline:2px solid var(--shop)}
+  .sum-next{margin:4px 0 10px;font-size:16px;line-height:1.4;color:#374151}
+  button.big{width:100%;min-height:48px;font-size:17px}
   .field{margin-top:8px}
   .field input,.field textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink)}
   .field input:focus,.field textarea:focus{outline:2px solid var(--shop);outline-offset:1px}
@@ -82,6 +108,7 @@
   .summary h3{margin:0 0 6px;font-size:16px}
   .summary dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
   .summary dt{color:var(--muted)}
+  .summary dl[hidden]{display:none}
   .attrib{margin:0;font-size:12.5px;color:var(--muted)}
   .submitmsg{margin:0;font-size:15px;font-weight:600;color:var(--ok)}
   .submitmsg:empty{display:none}
@@ -116,11 +143,6 @@
   .tour-dim{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.45);pointer-events:none}
   .tour-dim.modal{pointer-events:auto;background:rgba(15,23,42,.6)}
   .tour-dim[hidden]{display:none}
-  .lit{position:relative;z-index:41!important;opacity:1!important}
-  .step.lit{background:var(--paper);border-color:#E8B93D;box-shadow:0 0 0 4px #FFCC33,0 8px 28px rgba(0,0,0,.35);transform:scale(1.03)}
-  .mapwrap.lit{box-shadow:0 0 0 4px #FFCC33,0 8px 28px rgba(0,0,0,.35)}
-  .summary.lit{box-shadow:0 0 0 4px #FFCC33,0 8px 28px rgba(0,0,0,.35)}
-  button.lit{box-shadow:0 0 0 4px #FFCC33}
   .tour-intro{position:fixed;z-index:42;left:50%;top:50%;transform:translate(-50%,-50%);width:min(980px,calc(100vw - 24px));
     max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:10px;
     box-shadow:0 14px 40px rgba(0,0,0,.4);display:grid;grid-template-columns:minmax(0,620px) minmax(270px,1fr);font-size:15px;line-height:1.4}
@@ -132,14 +154,6 @@
   .ti-side p{margin:0 0 8px}
   .ti-side .tt-row{margin-top:auto;padding-top:10px}
   @media (max-width:760px){.tour-intro{grid-template-columns:1fr;top:12px;transform:translateX(-50%)}.ti-map{border-right:0;border-bottom:2px solid var(--ink)}}
-  .tour-tip{position:absolute;z-index:42;width:300px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:8px;
-    box-shadow:0 10px 30px rgba(0,0,0,.35);padding:12px 16px 12px;font-size:15px;line-height:1.4}
-  .tour-tip[hidden]{display:none}
-  .tt-arrow:not(.up):not(.down):not(.right){display:none}
-  .tt-arrow{position:absolute;width:14px;height:14px;background:#fff;border:2px solid var(--ink);transform:rotate(45deg)}
-  .tt-arrow.up{top:-9px;border-right:0;border-bottom:0}
-  .tt-arrow.down{bottom:-9px;border-left:0;border-top:0}
-  .tt-arrow.right{right:-9px;top:40px;border-left:0;border-bottom:0}
   .tt-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9A6B00}
   .tt-h{font-family:Caveat,cursive;font-size:28px;font-weight:700;line-height:1.05;margin:2px 0 6px}
   .tt-b p{margin:0 0 8px}
@@ -169,49 +183,70 @@
 <aside>
   <button type="button" class="guide" id="tourAgain" hidden>Show me how this works</button>
   <div class="step" data-step="0">
-    <h2><span class="tag">Age</span> What decade are you in?</h2>
-    <div class="field age-row"><input id="age" type="text" inputmode="numeric" maxlength="3" placeholder="60"><span>&rsquo;s</span></div>
+    <button type="button" class="step-head" aria-expanded="false"><span class="num">1</span><span class="ttl">Your age</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
+    <div class="step-body">
+      <p>What decade are you in? Type it, like 40 or 60.</p>
+      <div class="field age-row"><input id="age" type="text" inputmode="numeric" maxlength="3" placeholder="60" autocomplete="off"><span>&rsquo;s</span></div>
+      <div class="btnrow"><button type="button" class="primary nextbtn" data-next="0">Next</button></div>
+    </div>
   </div>
 
   <div class="step" data-step="1">
-    <h2><span class="tag">Assets</span> 3–5 specific places you love<span class="done-mark"></span></h2>
-    <p>Pins are optional and don't have to be exact. If you know roughly where it is, drop one. If not, name it and move on.</p>
-    <div class="field assets">
-      <div class="asset-row"><input class="asset" data-i="0" placeholder="1. Luce Line State Trail"><button class="pinbtn" data-i="0" disabled>Drop pin</button></div>
-      <div class="asset-row"><input class="asset" data-i="1" placeholder="2."><button class="pinbtn" data-i="1" disabled>Drop pin</button></div>
-      <div class="asset-row"><input class="asset" data-i="2" placeholder="3."><button class="pinbtn" data-i="2" disabled>Drop pin</button></div>
-      <div class="asset-row"><input class="asset" data-i="3" placeholder="4."><button class="pinbtn" data-i="3" disabled>Drop pin</button></div>
-      <div class="asset-row"><input class="asset" data-i="4" placeholder="5."><button class="pinbtn" data-i="4" disabled>Drop pin</button></div>
+    <button type="button" class="step-head" aria-expanded="false"><span class="num">2</span><span class="ttl">Places you love</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
+    <div class="step-body">
+      <p>Name 3 to 5 <strong>specific</strong> places in the region: the trail, the lake, the caf&eacute; you actually go to.</p>
+      <div class="field assets">
+        <div class="asset-row"><input class="asset" data-i="0" placeholder="1. Luce Line State Trail" autocomplete="off"><button type="button" class="pinbtn" data-i="0" disabled>Drop pin</button></div>
+        <div class="asset-row"><input class="asset" data-i="1" placeholder="2." autocomplete="off"><button type="button" class="pinbtn" data-i="1" disabled>Drop pin</button></div>
+        <div class="asset-row"><input class="asset" data-i="2" placeholder="3." autocomplete="off"><button type="button" class="pinbtn" data-i="2" disabled>Drop pin</button></div>
+        <div class="asset-row"><input class="asset" data-i="3" placeholder="4." autocomplete="off"><button type="button" class="pinbtn" data-i="3" disabled>Drop pin</button></div>
+        <div class="asset-row"><input class="asset" data-i="4" placeholder="5." autocomplete="off"><button type="button" class="pinbtn" data-i="4" disabled>Drop pin</button></div>
+      </div>
+      <p class="small">Know roughly where one is? Click <strong>Drop pin</strong>, then the map. Pins are optional.</p>
+      <div class="btnrow"><button type="button" class="primary nextbtn" data-next="1">Next</button></div>
     </div>
   </div>
 
   <div class="step" data-step="2">
-    <h2><span class="glyph">★</span> Where you live<span class="done-mark"></span></h2>
-    <p>Click the map once to place a star.</p>
-    <div class="btnrow"><button id="startHome">Place star</button></div>
+    <button type="button" class="step-head" aria-expanded="false"><span class="num">3</span><span class="ttl"><span class="glyph">&#9733;</span> Where you live</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
+    <div class="step-body">
+      <p><strong>Click the map</strong> where you live.</p>
+      <p class="small">To zoom, turn the mouse wheel over the map, or press +. <strong>Fit</strong> shows the whole map again.</p>
+      <button id="startHome" hidden>Place star</button>
+    </div>
   </div>
 
   <div class="step" data-step="3">
-    <h2><span class="glyph">X</span> Where you work<span class="done-mark"></span></h2>
-    <p>Click once for you, again for a spouse or partner. Skip if not applicable.</p>
-    <div class="btnrow"><button id="startWork">Place X</button><button id="skipWork" class="ghost">Skip</button></div>
+    <button type="button" class="step-head" aria-expanded="false"><span class="num">4</span><span class="ttl"><span class="glyph">X</span> Where you work</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
+    <div class="step-body">
+      <p><strong>Click the map</strong> where you work. If a spouse or partner works, click again for theirs.</p>
+      <div class="btnrow"><button type="button" class="primary nextbtn" data-next="3" hidden>Next</button><button id="skipWork" type="button">Skip: no job outside the home</button></div>
+      <button id="startWork" hidden>Place X</button>
+    </div>
   </div>
 
   <div class="step" data-step="4">
-    <h2><span class="sw shop"></span> Where you shop &amp; eat out<span class="done-mark"></span></h2>
-    <p>Draw a boundary around everywhere you've gone to shop or eat out in the past year. Press and drag; release to close the loop.</p>
-    <div class="btnrow"><button id="startShop">Draw boundary</button></div>
+    <button type="button" class="step-head" aria-expanded="false"><span class="num">5</span><span class="ttl"><span class="sw shop"></span> Where you shop &amp; eat out</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
+    <div class="step-body">
+      <p>Think over the <strong>last year</strong>. Hold the mouse button down and circle everywhere you&rsquo;ve shopped or eaten out. Let go to close the loop.</p>
+      <button id="startShop" hidden>Draw boundary</button>
+    </div>
   </div>
 
   <div class="step" data-step="5">
-    <h2><span class="sw play"></span> Where you play<span class="done-mark"></span></h2>
-    <p>Draw a boundary around everywhere you've gone to recreate or play in the past year.</p>
-    <div class="btnrow"><button id="startPlay">Draw boundary</button></div>
+    <button type="button" class="step-head" aria-expanded="false"><span class="num">6</span><span class="ttl"><span class="sw play"></span> Where you play</span><span class="ans"></span><span class="chg">Change</span><span class="done-mark"></span></button>
+    <div class="step-body">
+      <p>Think over the <strong>last year</strong>. Circle everywhere you&rsquo;ve gone to play or recreate. It can be much bigger than your shopping loop.</p>
+      <button id="startPlay" hidden>Draw boundary</button>
+    </div>
   </div>
 
   <div class="summary" id="summary">
-    <h3>Your middle of everywhere</h3>
-    <dl id="summaryList"></dl>
+    <h3 id="sumH">Last step</h3>
+    <dl id="summaryList" hidden></dl>
+    <p class="sum-next" id="sumNext"></p>
+    <button type="button" class="primary big" id="sumSend"></button>
+    <p class="sum-after" id="sumAfter" hidden><button type="button" class="linkbtn" id="sumPrint">Print it</button> &middot; Changed something? Click <strong>Change</strong>, then save again.</p>
   </div>
 </aside>
 
@@ -225,7 +260,7 @@
     <div class="zoombar" role="group" aria-label="Zoom the map" title="On a phone, pinch with two fingers to zoom">
       <button type="button" id="zout" aria-label="Zoom out" title="Zoom out" disabled>&minus;</button>
       <span id="zlevel" aria-live="polite">100%</span>
-      <button type="button" id="zin" aria-label="Zoom in" title="Zoom in (or hold Ctrl and turn the mouse wheel)">+</button>
+      <button type="button" id="zin" aria-label="Zoom in" title="Zoom in (or turn the mouse wheel over the map)">+</button>
       <button type="button" id="zfit" title="Show the whole map" disabled>Fit</button>
       <button type="button" id="zmove" aria-pressed="false" title="Drag the map to move it while zoomed in">Move map</button>
     </div>
@@ -243,8 +278,7 @@
     <button id="clear" class="ghost">Start over</button>
     <button id="download" class="primary">Download as image</button>
     <button id="print">Print</button>
-    <button id="data" class="ghost">Download coordinates</button>
-    <button id="submit" class="primary" hidden>Submit my map</button>
+    <button id="submit" class="primary" hidden>Save my map</button>
   </div>
   <p class="submitmsg" id="submitmsg" role="status"></p>
   <p class="attrib" id="attrib"></p>
@@ -273,15 +307,8 @@
       <li><span class="ic"><span class="sw play"></span></span> where you play</li>
     </ul>
     <p class="tt-note">This person&rsquo;s life reaches about two hours out. Yours may too. Your map starts blank.</p>
-    <div class="tt-row"><button type="button" class="tt-skip" id="tiSkip">Skip the guide</button><button type="button" class="primary" id="tiStart">Start my map</button></div>
+    <div class="tt-row"><button type="button" class="primary big" id="tiStart">Start my map</button></div>
   </div>
-</div>
-<div class="tour-tip" id="tourTip" hidden role="dialog" aria-label="Guide" aria-live="polite">
-  <span class="tt-arrow up" id="ttArrow"></span>
-  <div class="tt-k" id="ttK"></div>
-  <div class="tt-h" id="ttH"></div>
-  <div class="tt-b" id="ttB"></div>
-  <div class="tt-row"><button type="button" class="tt-skip" id="ttSkip">Skip the guide</button><button type="button" class="primary" id="ttNext">Next</button></div>
 </div>
 <script type="application/json" id="moe-meta">{"v":1,"wid":"8yrz9khd","slug":"bridging-meeker-and-mcleod-counties","region":"Bridging Meeker and McLeod Counties","submit":"https://script.google.com/macros/s/AKfycbzY9y7rhi1VBiilmlcSlrQU_l9JINA-ZXq2P1EJOVL6rKxvUFOmJEU1n-hJnquSb7mC/exec","built":"2026-12-29T16:25:15.157Z","attr":"© Esri, HERE, Garmin, OpenStreetMap contributors"}</script>
 <script>
@@ -360,7 +387,6 @@
   }
   function draw(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    tipButtons();
     state.shop.forEach(p=>drawPath(p,css('--shop'),false,true));
     state.play.forEach(p=>drawPath(p,css('--play'),true,true));
     if(drawing)drawPath(current,mode==='shop'?css('--shop'):css('--play'),mode==='play',false);
@@ -378,22 +404,20 @@
     if(PLACING[m]&&view.z>1)text+=' Zoomed in: drag to move the map, then click or tap to place.';
     setCursor();
     hint.textContent=text;
-    steps.forEach(s=>s.classList.remove('active'));
     const idx={pin:1,home:2,work:3,shop:4,play:5}[m];
-    if(idx!==undefined)steps[idx].classList.add('active');
-    if(tour!==null&&idx!==undefined&&idx!==tour)tourGo(idx);   // the guide follows the step being worked on
+    if(idx!==undefined){if(tour==='intro')closeIntro();openStep(idx);}   // starting a step puts the example away
+    wrap.classList.toggle('lit',!!m);              // a gold ring on the map while it's waiting for a click or a loop
   }
-  function markDone(i,label){steps[i].classList.add('done');const d=steps[i].querySelector('.done-mark');if(d)d.textContent=label||'✓';}
+  function markDone(i,label){steps[i].classList.add('done');const d=steps[i].querySelector('.done-mark');if(d)d.textContent=label||'✓';answers();}
   function next(){
     if(!state.home)return setMode('home','Click the map where you live.');
     if(!state.work.length&&!state.workSkipped)return setMode('work','Click where you work. Click again for a spouse or partner, or press Skip.');
     if(!state.shop.length)return setMode('shop','Press and drag around everywhere you shop or eat out. Let go to close the loop.');
     if(!state.play.length)return setMode('play','Press and drag around everywhere you go to play or recreate. Let go to close the loop.');
     setMode(null,META.submit
-      ?'Done. Press “Submit my map” to send it in. You can also download or print it, and you can still add marks or undo.'
+      ?'Done. Click “Save my map” on the left to save it. You can still add marks or undo.'
       :'Done. Download your map as an image or print it. You can still add marks or undo.');
-    steps.forEach(s=>s.classList.remove('active'));showSummary();
-    if(tour!==null)tourGo('done');
+    showSummary();openStep(6);
   }
 
   const PLACING={home:1,work:1,pin:1};
@@ -471,8 +495,8 @@
   }
   canvas.addEventListener('pointerup',onUp);canvas.addEventListener('pointercancel',onUp);
 
-  // Zoom into the picture (laptops first): + and -, Fit, Ctrl + mouse wheel (or a
-  // trackpad pinch, which arrives the same way), and a Move tool. Marks are kept
+  // Zoom into the picture (laptops first): + and -, Fit, the mouse wheel over the map (or a
+  // trackpad pinch, which arrives as Ctrl + wheel), and a Move tool. Marks are kept
   // in picture pixels and pos() reads the scaled box, so they land where clicked.
   const stage=document.getElementById('stage');
   const view={z:1,x:0,y:0},ZSTEPS=[1,1.5,2,3],ZMAX=3;
@@ -507,10 +531,10 @@
   document.getElementById('zfit').onclick=()=>zoomTo(1);
   document.getElementById('zmove').onclick=()=>setMove(!moveOn);
   wrap.addEventListener('wheel',e=>{
-    if(!e.ctrlKey)return;                       // plain scrolling still scrolls the page
+    // Over the map, the mouse wheel zooms (Ben, 2026-12-29); elsewhere it still scrolls the page.
     e.preventDefault();
-    const r=wrap.getBoundingClientRect();
-    zoomTo(view.z*Math.exp(-e.deltaY*0.0025),e.clientX-r.left-wrap.clientLeft,e.clientY-r.top-wrap.clientTop);
+    const r=wrap.getBoundingClientRect(),dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);
+    zoomTo(view.z*Math.exp(-dy*0.0025),e.clientX-r.left-wrap.clientLeft,e.clientY-r.top-wrap.clientTop);
   },{passive:false});
 
   document.getElementById('startHome').onclick=()=>setMode('home','Click the map where you live.');
@@ -526,18 +550,28 @@
     if(last.startsWith('pin:')){const i=last.slice(4);delete state.pins[i];pinBtns[i].textContent='Drop pin';pinBtns[i].classList.remove('pinned');}
     else if(last==='home'){state.home=null;steps[2].classList.remove('done');}
     else{state[last].pop();if(!state[last].length){const i={work:3,shop:4,play:5}[last];steps[i].classList.remove('done');steps[i].querySelector('.done-mark').textContent='';}}
-    draw();document.getElementById('summary').style.display='none';next();
+    draw();answers();advance();
   };
   document.getElementById('clear').onclick=()=>{
-    if(!confirm('Clear all marks and start over?'))return;
-    Object.assign(state,{home:null,work:[],shop:[],play:[],pins:{},history:[],workSkipped:false});pinBtns.forEach(b=>{b.textContent='Drop pin';b.classList.remove('pinned');});
-    steps.forEach(s=>{s.classList.remove('done');const d=s.querySelector('.done-mark');if(d)d.textContent='';});
-    document.getElementById('summary').style.display='none';draw();next();
-    if(tour!==null)tourGo(0);
+    if(!confirm('Clear everything and start over?'))return;
+    resetAll();
   };
 
   const assetInputs=[...document.querySelectorAll('.asset')],pinBtns=[...document.querySelectorAll('.pinbtn')];
   function assets(){return [...document.querySelectorAll('.asset')].map(i=>i.value.trim()).filter(Boolean);}
+  // The last step (Ben, 2026-12-29): first "Save my map" (it goes to the Sheet; participants just
+  // see "save"), then, once saved, a picture of the map to keep for themselves.
+  let saved=false;
+  function lastStep(ok){
+    saved=ok;const sub=!!META.submit,keep=ok||!sub,$=id=>document.getElementById(id);
+    $('sumH').textContent=ok?'Saved. Thank you!':sub?'Last step: save your map':'Last step: save a picture';
+    $('sumNext').innerHTML=ok
+      ?'Want a copy for yourself?'
+      :sub?'Look over your answers above. Then save your map.'
+      :'Look over your answers above. Then save a picture of your map, or print it.';
+    $('sumSend').textContent=keep?'Save a picture for yourself':'Save my map';
+    $('sumAfter').hidden=!keep;
+  }
   function showSummary(){
     const s=document.getElementById('summary'),l=document.getElementById('summaryList');
     const a=assets();
@@ -545,6 +579,7 @@
       <dt>Assets</dt><dd>${a.length?a.join(', '):'—'} (${Object.keys(state.pins).length} pinned)</dd>
       <dt>Work</dt><dd>${state.work.length?state.work.length+' location'+(state.work.length>1?'s':''):'skipped'}</dd>`;
     s.style.display='block';
+    lastStep(false);
   }
 
   // Export: base map + marks + header block (title, region, age, assets)
@@ -622,45 +657,9 @@
   function createdOn(){
     return new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
   }
-  // Coordinate export — GeoJSON + CSV, only when the map is georeferenced
-  const dataBtn=document.getElementById('data');
-  if(!GEO){dataBtn.style.display='none';}
-  else{document.getElementById('attrib').textContent=(/^Base map/.test(ATTR)?ATTR:'Base map '+ATTR)+'. Marks are georeferenced \u2014 use \u201cDownload coordinates\u201d for GeoJSON and CSV.';}
-  function feature(g,props){return {type:'Feature',properties:props,geometry:g};}
-  function ring(pts){const c=pts.map(p=>{const l=toLatLng(p);return [+l.lng.toFixed(6),+l.lat.toFixed(6)];});
-    if(c.length&&(c[0][0]!==c[c.length-1][0]||c[0][1]!==c[c.length-1][1]))c.push(c[0]);return c;}
-  function pt(p){const l=toLatLng(p);return [+l.lng.toFixed(6),+l.lat.toFixed(6)];}
-  function buildGeoJSON(){
-    const f=[],age=document.getElementById('age').value.trim();
-    if(state.home)f.push(feature({type:'Point',coordinates:pt(state.home)},{kind:'home',age:age}));
-    state.work.forEach((w,i)=>f.push(feature({type:'Point',coordinates:pt(w)},{kind:'work',n:i+1,age:age})));
-    Object.entries(state.pins).forEach(([i,p])=>f.push(feature({type:'Point',coordinates:pt(p)},
-      {kind:'asset',n:+i+1,name:assetInputs[i].value.trim(),age:age})));
-    state.shop.forEach(p=>f.push(feature({type:'Polygon',coordinates:[ring(p)]},{kind:'shop',age:age})));
-    state.play.forEach(p=>f.push(feature({type:'Polygon',coordinates:[ring(p)]},{kind:'play',age:age})));
-    return {type:'FeatureCollection',properties:{region:REGION,slug:META.slug,age:age},features:f};
-  }
-  function buildCSV(){
-    const rows=[['kind','name','latitude','longitude','age']],age=document.getElementById('age').value.trim();
-    const push=(k,n,p)=>{const l=toLatLng(p);rows.push([k,n,l.lat.toFixed(6),l.lng.toFixed(6),age]);};
-    if(state.home)push('home','',state.home);
-    state.work.forEach((w,i)=>push('work','work '+(i+1),w));
-    Object.entries(state.pins).forEach(([i,p])=>push('asset',assetInputs[i].value.trim(),p));
-    // boundaries: one row per vertex, grouped by ring
-    state.shop.forEach((r,ri)=>r.forEach(p=>push('shop_boundary','shop '+(ri+1),p)));
-    state.play.forEach((r,ri)=>r.forEach(p=>push('play_boundary','play '+(ri+1),p)));
-    return rows.map(r=>r.map(v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n');
-  }
-  function save(name,text,type){
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));
-    a.download=name;a.click();URL.revokeObjectURL(a.href);
-  }
-  dataBtn.onclick=()=>{
-    if(!state.home&&!state.shop.length&&!state.play.length&&!Object.keys(state.pins).length)
-      return alert('Add some marks to the map first.');
-    save('bridging-meeker-and-mcleod-counties-moe.geojson',JSON.stringify(buildGeoJSON(),null,1),'application/geo+json');
-    save('bridging-meeker-and-mcleod-counties-moe.csv',buildCSV(),'text/csv');
-  };
+  // No coordinate download on the participant's page (Ben, 2026-12-29): answers reach the organizers
+  // only through Submit. The base-map credit stays; its terms require it.
+  if(GEO)document.getElementById('attrib').textContent=(/^Base map/.test(ATTR)?ATTR:'Base map '+ATTR)+'.';
 
   // Submit — sends this map to the organizers. Optional, and the only network
   // call a worksheet makes; everything else works with no connection.
@@ -697,16 +696,16 @@
   submitBtn.onclick=()=>{
     if(!state.home&&!state.shop.length&&!state.play.length&&!assets().length)
       return alert('Add your answers and some marks to the map first.');
-    if(!confirm('Send your map to the organizers?\n\nThis includes your age, your favorite places, and your marks on the map, including where you live. Your name is not collected.'))return;
-    submitBtn.disabled=true;submitMsg.className='submitmsg';submitMsg.textContent='Sending…';
+    if(!confirm('Save your map?\n\nIt includes your age, your favorite places, and your marks on the map, including where you live. Your name is not collected.'))return;
+    submitBtn.disabled=true;submitMsg.className='submitmsg';submitMsg.textContent='Saving…';
     fetch(META.submit,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload())})
       .then(r=>r.json()).then(j=>{
         if(!j.ok)throw new Error(j.error||'not accepted');
-        submitMsg.textContent='Sent — thank you! If you change anything, press Submit again; only your latest version counts.';
-        submitBtn.textContent='Submit again';
+        submitMsg.textContent='Saved — thank you! If you change anything, save again; only your latest version counts.';
+        submitBtn.textContent='Save again';lastStep(true);
       }).catch(e=>{
         submitMsg.className='submitmsg warn';
-        submitMsg.textContent='Could not send ('+(e.message||e)+'). Check your connection and try again, or use “Download coordinates” and give the file to the organizer.';
+        submitMsg.textContent='Could not save ('+(e.message||e)+'). Check your connection and try again in a moment.';
       }).finally(()=>{submitBtn.disabled=false;});
   };
 
@@ -729,20 +728,8 @@
   // drive out. Then it lights up each step's box as the person reaches it.
   // Nothing is stored, so it opens on every visit; "Skip the guide" closes it and
   // "Show me how this works" brings it back.
-  const tDim=document.getElementById('tourDim'),tTip=document.getElementById('tourTip'),ttArrow=document.getElementById('ttArrow'),
-        ttK=document.getElementById('ttK'),ttH=document.getElementById('ttH'),ttB=document.getElementById('ttB'),
-        ttNext=document.getElementById('ttNext'),again=document.getElementById('tourAgain'),sumBox=document.getElementById('summary'),
-        tIntro=document.getElementById('tourIntro');
-  const LAST='over the <strong>last year</strong>';
-  const TIPS=[
-    {h:'Your age',b:'<p>Type the decade you\u2019re in: 20, 30, 40, 60\u2026</p>',next:'Next'},
-    {h:'Places you love',b:'<p>List 3\u20135 <strong>specific</strong> places in the region: the trail, the lake, the caf\u00e9 you actually go to. Not general ideas.</p>'+
-      '<p>Know roughly where one is? Click <strong>Drop pin</strong>, then the map. Pins are optional.</p>',next:'Next: where you live'},
-    {h:'Where you live',b:'<p>Click the map once to place your \u2605.</p><p class="tt-note">To zoom in, press + on the map or hold Ctrl and scroll. <strong>Fit</strong> shows the whole map again.</p>'},
-    {h:'Where you work',b:'<p>Click the map where you work. Click again for a spouse or partner.</p><p>No job outside the home? Press <strong>Skip</strong>.</p>',next:'Next: shopping'},
-    {h:'Where you shop & eat out',b:'<p>Think '+LAST+'. Press and drag to circle everywhere you\u2019ve shopped or eaten out. Let go to close the loop.</p>'},
-    {h:'Where you play',b:'<p>Think '+LAST+'. Circle everywhere you\u2019ve gone to play or recreate. It can be much bigger than your shopping loop.</p>'}
-  ];
+  const tDim=document.getElementById('tourDim'),tIntro=document.getElementById('tourIntro'),again=document.getElementById('tourAgain'),
+        sumBox=document.getElementById('summary'),ageIn=document.getElementById('age');
   // The example: lat/lng, placed on its own base map (St. Cloud area, Esri street, zoom 8).
   // Places checked with OpenStreetMap on 2026-12-12; the person and the loops are made up.
   const EXG={"z": 8, "ox": 15309, "oy": 22997, "k": 1, "w": 620, "h": 681, "attr": "\u00a9 Esri, HERE, Garmin, OpenStreetMap contributors", "bbox": [-95.9, 44.6, -92.5, 47.2]};
@@ -794,76 +781,66 @@
   }
   {const im=document.getElementById('exImg');im.complete?drawExample():im.addEventListener('load',drawExample);
    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawExample);}   // redraw once the handwriting font is in
-  function lightUp(els){document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));els.forEach(e=>e&&e.classList.add('lit'));}
-  function tipButtons(){                        // Next shows where a button (not a map click) moves you on
-    if(tour===null||tour==='intro')return;
-    const t=typeof tour==='number'?TIPS[tour]:null;
-    let label=tour==='done'?'Finish':(t&&t.next)||'';
-    if(tour===3&&!state.work.length)label='';  // after an X is placed
-    if(ttNext.textContent!==label)ttNext.textContent=label;
-    ttNext.hidden=!label;
+  function showIntro(){tour='intro';tDim.hidden=false;tIntro.hidden=false;again.hidden=true;document.getElementById('tiStart').focus({preventScroll:true});}
+  function closeIntro(){
+    tour=null;tDim.hidden=true;tIntro.hidden=true;again.hidden=false;
+    if(cur===0)ageIn.focus({preventScroll:true});else if(cur===1)assetInputs[0].focus({preventScroll:true});
   }
-  function placeTip(){                          // under the lit box, pointing up at it (above it if there's no room below)
-    if(tour===null||tour==='intro')return;
-    const tw=Math.min(300,innerWidth-24);tTip.style.width=tw+'px';
-    const el=tour==='done'?sumBox:steps[tour],r=el.getBoundingClientRect();
-    const th=tTip.offsetHeight||200,up=r.bottom+14+th>innerHeight-8&&r.top-14-th>=8;
-    let x=r.left+(r.width-tw)/2,y=up?r.top-14-th:r.bottom+14;const ax=r.left+r.width/2;
-    ttArrow.className='tt-arrow '+(up?'down':'up');
-    // A tall map can push the lower steps below the screen: keep the guide's box in view anyway
-    // (it follows as the page scrolls), and drop the arrow while it can't point at its step.
-    const fy=Math.max(8,Math.min(innerHeight-th-8,y));
-    if(fy!==y){y=fy;ttArrow.className='tt-arrow';}
-    x=Math.max(12,Math.min(innerWidth-tw-12,x));
-    tTip.style.left=(x+scrollX)+'px';tTip.style.top=(y+scrollY)+'px';
-    ttArrow.style.left=Math.max(14,Math.min(tw-30,ax-x-9))+'px';
+  document.getElementById('tiStart').onclick=closeIntro;
+  again.onclick=showIntro;
+
+  // One step open at a time (Ben, 2026-12-29): the open step holds its own instructions; finished
+  // steps fold to one line with their answer and a "Change" link. Nothing below the column moves,
+  // so the page doesn't scroll. Steps 1 and 2 finish with Next; the map steps finish themselves.
+  let cur=0;
+  const flow={age:false,assets:false};
+  function answers(){
+    const a=assets(),n=state.work.length,set=(i,v)=>{steps[i].querySelector('.ans').textContent=v;};
+    set(0,flow.age&&ageIn.value.trim()?ageIn.value.trim()+'\u2019s':'');
+    set(1,flow.assets?(a.length?a[0]+(a.length>1?' +'+(a.length-1):''):'none'):'');
+    set(2,state.home?'placed':'');
+    set(3,n?(n===1?'1 place':n+' places'):state.workSkipped?'skipped':'');
+    set(4,state.shop.length?'drawn':'');set(5,state.play.length?'drawn':'');
+    steps[3].querySelector('.nextbtn').hidden=!n;
   }
-  function bringIntoView(s){
-    // Never scroll while the map is being marked (steps 3–6): the map would slide out from under the mouse.
-    if(s==='intro'||typeof s==='number'&&s>=2)return;
-    const el=s==='done'?sumBox:steps[s],r=el.getBoundingClientRect();
-    if(r.top<8||r.bottom>innerHeight-8)el.scrollIntoView({block:'center'});
+  function openStep(i){
+    cur=i;
+    steps.forEach((s,k)=>{s.classList.toggle('open',k===i);s.querySelector('.step-head').setAttribute('aria-expanded',k===i);});
+    sumBox.classList.toggle('open',i===6);
+    if(i<6)sumBox.style.display='none';
+    answers();
   }
-  function tourGo(s){
-    tour=s;const intro=s==='intro';
-    tDim.hidden=false;tDim.classList.toggle('modal',intro);tIntro.hidden=!intro;tTip.hidden=intro;again.hidden=true;
-    if(intro){lightUp([]);tipButtons();document.getElementById('tiStart').focus({preventScroll:true});return;}
-    if(s==='done'){
-      lightUp([sumBox,submitBtn.hidden?document.getElementById('download'):submitBtn]);
-      ttK.textContent='Last step';ttH.textContent=submitBtn.hidden?'Check it, then save it':'Check it, then send it';
-      ttB.innerHTML=submitBtn.hidden
-        ?'<p>Check your summary. Then <strong>download</strong> or <strong>print</strong> your map.</p><p>You can still add marks or undo.</p>'
-        :'<p>Check your summary. Then click <strong>Submit my map</strong>.</p><p>Want to change something? Edit it and submit again. Your latest version counts.</p><p class="tt-note">You can also download or print your map.</p>';
-    }else{
-      const t=TIPS[s];
-      if(s<2){steps.forEach(x=>x.classList.remove('active'));steps[s].classList.add('active');}
-      lightUp(s===0?[steps[0]]:[steps[s],wrap,hint]);
-      ttK.textContent='Step '+(s+1)+' of 6';ttH.textContent=t.h;ttB.innerHTML=t.b;
-    }
-    tipButtons();bringIntoView(s);placeTip();
+  function advance(){                           // go to the first step not yet finished
+    if(!flow.age){setMode(null,'Start on the left: type your age.');return openStep(0);}
+    if(!flow.assets){setMode(null,'Name a few places you love. Drop a pin on the map if you like.');return openStep(1);}
+    next();
   }
-  function tourEnd(){
-    tour=null;lightUp([]);tDim.hidden=true;tTip.hidden=true;tIntro.hidden=true;again.hidden=false;
+  document.querySelectorAll('.nextbtn').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.next;
+    if(i===0){flow.age=true;markDone(0);}
+    if(i===1){flow.assets=true;markDone(1);}
+    advance();
+  });
+  ageIn.addEventListener('keydown',e=>{if(e.key==='Enter')steps[0].querySelector('.nextbtn').click();});
+  // Reopen a finished step to change it
+  steps.forEach((s,k)=>s.querySelector('.step-head').onclick=()=>{
+    if(!s.classList.contains('done')||s.classList.contains('open'))return;
+    if(k===0){setMode(null,'Change your age, then press Next.');openStep(0);ageIn.focus();}
+    else if(k===1){setMode(null,'Change your places, then press Next.');openStep(1);}
+    else document.getElementById(['','','startHome','startWork','startShop','startPlay'][k]).click();
+  });
+  function resetAll(){                          // a blank map: marks, answers and steps
+    Object.assign(state,{home:null,work:[],shop:[],play:[],pins:{},history:[],workSkipped:false});
+    pinBtns.forEach(b=>{b.textContent='Drop pin';b.classList.remove('pinned');b.disabled=true;});
+    [ageIn].concat(assetInputs).forEach(i=>{i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));});
+    flow.age=flow.assets=false;
+    steps.forEach(s=>{s.classList.remove('done');const d=s.querySelector('.done-mark');if(d)d.textContent='';});
+    sumBox.style.display='none';draw();advance();
   }
-  document.getElementById('tiStart').onclick=()=>{
-    const fresh=!document.getElementById('age').value.trim()&&!assets().length&&!state.history.length;
-    if(fresh){tourGo(0);document.getElementById('age').focus();}
-    else{next();if(tour==='intro')tourGo(0);}     // coming back mid-map: pick up where they are
-  };
-  ttNext.onclick=()=>{
-    if(tour===0){tourGo(1);assetInputs[0].focus();}
-    else if(tour===1||tour===3)next();
-    else if(tour==='done')tourEnd();
-  };
-  document.getElementById('ttSkip').onclick=tourEnd;
-  document.getElementById('tiSkip').onclick=tourEnd;
-  again.onclick=()=>tourGo('intro');
-  document.getElementById('age').addEventListener('keydown',e=>{if(e.key==='Enter'&&tour===0)ttNext.click();});
-  window.addEventListener('resize',()=>placeTip());
-  window.addEventListener('scroll',()=>placeTip(),{passive:true});
-  if(window.ResizeObserver)new ResizeObserver(()=>placeTip()).observe(document.querySelector('aside'));
+  document.getElementById('sumSend').onclick=()=>document.getElementById(META.submit&&!saved?'submit':'download').click();
+  document.getElementById('sumPrint').onclick=()=>document.getElementById('print').click();
   // Keyboard: Escape closes the example, or else leaves drawing mode
-  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(tour==='intro'){tourEnd();return;}drawing=false;current=[];pan=null;if(moveOn)setMove(false);draw();setMode(null,'Pick a step on the left to continue.');});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(tour==='intro'){closeIntro();return;}drawing=false;current=[];pan=null;if(moveOn)setMove(false);draw();setMode(null,'Pick a step on the left to continue.');});
   // Every text box gets an X that clears it (Ben's standing rule).
   function addClear(inp){
     if(inp.parentNode.classList.contains('clearwrap'))return;
@@ -876,11 +853,11 @@
     x.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));inp.focus();};
   }
   [document.getElementById('age')].concat(assetInputs).forEach(addClear);
-  steps[0].classList.add('active');
-  document.getElementById('age').addEventListener('input',()=>{steps[0].classList.add('done');});
   document.querySelectorAll('.asset').forEach(i=>i.addEventListener('input',()=>{if(assets().length>=3)markDone(1);pinBtns[i.dataset.i].disabled=!i.value.trim();draw();}));
   pinBtns.forEach(b=>b.onclick=()=>{pinIdx=b.dataset.i;setMode('pin','Click the map where "'+assetInputs[pinIdx].value.trim()+'" is.');});
-  tourGo('intro');
+  // A reload can refill the boxes from the last visit while the marks are gone: start clean every time.
+  resetAll();
+  showIntro();
 })();
 </script>
 </body>
