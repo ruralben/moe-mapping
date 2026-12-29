@@ -34,6 +34,17 @@
    "updated": "2026-12-29T17:18:31.104Z"
   },
   {
+   "slug": "kandiyohi-county",
+   "region": "Kandiyohi County",
+   "url": "https://ruralben.github.io/moe-mapping/kandiyohi-county/",
+   "wid": "o84a352w",
+   "georeferenced": true,
+   "submit": true,
+   "sample": false,
+   "published": "2026-12-29T17:30:48.910Z",
+   "updated": "2026-12-29T17:30:48.910Z"
+  },
+  {
    "slug": "state-of-minnesota",
    "region": "State of Minnesota",
    "url": "https://ruralben.github.io/moe-mapping/state-of-minnesota/",
